@@ -2,16 +2,33 @@
 name = "hw-rs-no_std-no_main"
 version = "0.1.0"
 edition = "2024"
+authors = ["Wink Saville", "Claude 4.5"]
 
 [dependencies]
 syscalls = { version = "0.7.0", default-features = false }
 
 [profile.dev]
 panic = "abort"
-
-[profile.release]
+debug = 2
 opt-level = 'z'
 lto = true
 codegen-units = 1
-panic = "abort"
+strip = false
+
+# Custom profile that inherits from dev, only adding strip.
+# This ensures dev and relver produce identical code - relver is just stripped.
+# Use: cargo build --profile relver
+[profile.relver]
+inherits = "dev"
 strip = true
+
+# Unused: Cargo doesn't allow inherits for built-in profiles, so we'd have to
+# duplicate all settings from [profile.dev] here. Instead, we use [profile.relver]
+# above which can inherit. Keeping this commented for reference.
+#[profile.release]
+#panic = "abort"
+#debug = 2
+#opt-level = 'z'
+#lto = true
+#codegen-units = 1
+#strip = true
